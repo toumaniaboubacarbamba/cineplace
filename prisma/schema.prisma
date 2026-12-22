@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SeatType {
+  STANDARD
+  VIP
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  reservations Reservation[]
+}
+
+model Cinema {
+  id    String @id @default(cuid())
+  name  String
+  city  String
+  rooms Room[]
+}
+
+model Room {
+  id       String @id @default(cuid())
+  name     String
+  cinemaId String
+  cinema   Cinema @relation(fields: [cinemaId], references: [id])
+  seats    Seat[]
+  screenings Screening[]
+
+
+  @@unique([cinemaId, name])
+}
+
+model Seat {
+  id     String   @id @default(cuid())
+  row    String
+  number Int
+  type   SeatType @default(STANDARD)
+  roomId String
+  room   Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reservedSeats ReservedSeat[]
+  
+  @@unique([roomId, row, number])
+}
+
+model Movie {
+  id          String    @id @default(cuid())
+  tmdbId      Int       @unique
+  title       String
+  overview    String
+  posterPath  String?
+  releaseDate DateTime?
+  runtime     Int?
+  director    String?
+  genres      String[]
+  screenings Screening[]
+
+  createdAt   DateTime  @default(now())
+}
+
+model Screening {
+  id       String   @id @default(cuid())
+  movieId  String
+  movie    Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  roomId   String
+  room     Room     @relation(fields: [roomId], references: [id])
+  startsAt DateTime
+  endsAt   DateTime
+  price    Int      // en FCFA
+  vipPrice Int
+  reservations Reservation[]
+
+  @@index([roomId, startsAt])
+}
+
+model Reservation {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  screeningId String
+  screening   Screening      @relation(fields: [screeningId], references: [id])
+  total       Int
+  createdAt   DateTime       @default(now())
+  seats       ReservedSeat[]
+}
+
+model ReservedSeat {
+  id            String      @id @default(cuid())
+  screeningId   String
+  seatId        String
+  seat          Seat        @relation(fields: [seatId], references: [id])
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+
+  @@unique([screeningId, seatId])
+}
