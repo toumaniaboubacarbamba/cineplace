@@ -7,7 +7,7 @@ type Params = Promise<{ id: string }>;
 
 export default function Page({ params }: { params: Params }) {
   return (
-    <main className="mx-auto max-w-xl p-6 text-center">
+    <main className="mx-auto w-full max-w-6xl p-4 text-center">
       <Suspense fallback={<p>Chargement de la salle…</p>}>
         <Screening params={params} />
       </Suspense>
@@ -36,6 +36,7 @@ async function Screening({ params }: { params: Params }) {
         {screening.startsAt.toLocaleString("fr-FR", { timeZone: "Africa/Abidjan" })}
       </p>
       <SeatMap
+        title={screening.movie.title}
         screeningId={id}
         seats={screening.room.seats}
         taken={taken.map((t) => t.seatId)}

@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { seatPrice } from "@/lib/seat";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -21,8 +22,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Siège invalide" }, { status: 400 });
 
   const total = seats.reduce(
-    (sum, s) => sum + (s.type === "VIP" ? screening.vipPrice : screening.price), 0);
-
+  (sum, s) => sum + seatPrice(s, screening.price, screening.vipPrice), 0);
   try {
     const reservation = await prisma.reservation.create({
       data: {
