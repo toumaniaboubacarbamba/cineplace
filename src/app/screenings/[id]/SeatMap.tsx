@@ -469,6 +469,13 @@ export default function SeatMap({
           </article>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={`/api/reservations/${ticket.id}/pdf`}
+              download={`billet-${ticket.ref}.pdf`}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-bold text-white hover:bg-primary/90"
+            >
+              Télécharger PDF
+            </a>
             <Link
               href={`/billet/${ticket.id}`}
               className="rounded-full bg-white px-6 py-2.5 text-xs font-bold text-black hover:bg-neutral-200"

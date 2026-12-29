@@ -83,9 +83,18 @@ async function Account({ searchParams }: { searchParams: Search }) {
               {r.screening.endsAt < now ? (
                 <span className="rounded-full bg-line px-3 py-1 text-xs text-muted">Séance passée</span>
               ) : (
-                <Link href={`/billet/${r.id}`} className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold">
-                  Voir le billet
-                </Link>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/reservations/${r.id}/pdf`}
+                    download={`billet-CP-${r.id.slice(-8).toUpperCase()}.pdf`}
+                    className="rounded-lg border border-line bg-bg px-3 py-2 text-xs font-semibold transition-colors hover:border-muted/60"
+                  >
+                    PDF
+                  </a>
+                  <Link href={`/billet/${r.id}`} className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold">
+                    Voir le billet
+                  </Link>
+                </div>
               )}
             </article>
           ))}
