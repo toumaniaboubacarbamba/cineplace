@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import SeatMap from "./SeatMap";
 
-type Params = Promise<{ id: string }>;
+type Params = Promise<{ id: string, }>;
 
 export default function Page({ params }: { params: Params }) {
   return (
-    <main className="mx-auto w-full max-w-6xl p-4 text-center">
+    <main className="mx-auto w-full max-w-7xl px-4 py-6">
       <Suspense fallback={<p>Chargement de la salle…</p>}>
         <Screening params={params} />
       </Suspense>
@@ -30,12 +30,17 @@ async function Screening({ params }: { params: Params }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{screening.movie.title}</h1>
-      <p className="mb-6">
-        {screening.room.name},{" "}
-        {screening.startsAt.toLocaleString("fr-FR", { timeZone: "Africa/Abidjan" })}
-      </p>
+      <div className="mb-4 border-b border-line pb-3">
+  <h1 className="text-2xl font-bold">{screening.movie.title} : choix du siège</h1>
+  <p className="font-mono text-sm text-muted">
+    {screening.startsAt.toLocaleString("fr-FR", {
+      timeZone: "Africa/Abidjan", weekday: "long", day: "numeric",
+      month: "short", hour: "2-digit", minute: "2-digit",
+    })} · {screening.room.name}
+  </p>
+</div>
       <SeatMap
+        backdrop={screening.movie.backdropPath}
         title={screening.movie.title}
         screeningId={id}
         seats={screening.room.seats}

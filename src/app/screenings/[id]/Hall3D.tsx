@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { Seat } from "./SeatMap";
 
 type Props = {
+  backdrop: string | null;
   title: string; seats: Seat[]; taken: string[]; selected: string[];
   focus: Seat | null; lightsOn: boolean;
   onPick: (s: Seat) => void; onHover: (s: Seat | null) => void;
@@ -14,7 +15,7 @@ type Props = {
 const SCREEN = new THREE.Vector3(0, 4.5, -7);
 
 export default function Hall3D(props: Props) {
-  const { title, seats, taken, selected, focus, lightsOn, onPick, onHover } = props;
+  const { title, seats, taken, selected, focus, lightsOn, onPick, onHover, backdrop } = props;
   const rows = [...new Set(seats.map((s) => s.row))];
   // hauteur et profondeur d'un rang ; le dernier est le balcon VIP
   const level = (i: number) => {
@@ -37,7 +38,7 @@ export default function Hall3D(props: Props) {
       <directionalLight position={[3, 12, 6]} intensity={lightsOn ? 1.4 : 0.2} color="#ffe3cc" />
       <pointLight position={[0, 4, -5]} intensity={60} color="#c8d4ff" />
 
-      <Screen title={title} />
+      <Screen title={title} backdrop={backdrop} />
       <Walls lightsOn={lightsOn} />
       <mesh position={[0, 6, 18]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[18, 16]} />
@@ -199,32 +200,47 @@ function Walls({ lightsOn }: { lightsOn: boolean }) {
   ));
 }
 
-function Screen({ title }: { title: string }) {
+function Screen({ title, backdrop }: { title: string; backdrop: string | null }) {
   const texture = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 1024; c.height = 440;
     const ctx = c.getContext("2d")!;
-    const g = ctx.createRadialGradient(512, 220, 40, 512, 220, 600);
-    g.addColorStop(0, "#f4f6ff");
-    g.addColorStop(1, "#8fa0d8");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 1024, 440);
-    ctx.fillStyle = "#0b1026";
-    ctx.textAlign = "center";
-    ctx.font = "bold 84px sans-serif";
-    ctx.fillText(title.toUpperCase(), 512, 250, 940);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.x = -1; // l'écran est vu de l'intérieur du cylindre
+
+    const draw = (image?: HTMLImageElement) => {
+      ctx.fillStyle = "#14182b";
+      ctx.fillRect(0, 0, 1024, 440);
+      if (image) ctx.drawImage(image, 0, -68, 1024, 576);
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(0, 300, 1024, 140);
+      ctx.fillStyle = "white";
+      ctx.textAlign = "center";
+      ctx.font = "bold 64px sans-serif";
+      ctx.fillText(title.toUpperCase(), 512, 390, 940);
+      t.needsUpdate = true;
+    };
+
+    draw();
+    if (backdrop) {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.onload = () => draw(image);
+      image.src = `https://image.tmdb.org/t/p/w780${backdrop}`;
+    }
     return t;
-  }, [title]);
+  }, [title, backdrop]);
 
   return (
-    <mesh position={SCREEN}>
-      <planeGeometry args={[13, 5.6]} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
+    <mesh position={[0, 4.5, 9]}>
+      <cylinderGeometry args={[16, 16, 5.6, 48, 1, true, Math.PI - 0.42, 0.84]} />
+      <meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} />
     </mesh>
   );
 }
+
 
 function CameraRig({ focus, seat }: { focus: string; seat: [number, number, number] | null }) {
   const element = useThree((s) => s.gl.domElement);

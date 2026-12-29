@@ -13,6 +13,7 @@ export async function POST(req: Request) {
 
   const m = await tmdb(`/movie/${tmdbId}?language=fr-FR&append_to_response=credits`);
   const data = {
+    backdropPath: m.backdrop_path,
     title: m.title,
     overview: m.overview,
     posterPath: m.poster_path,

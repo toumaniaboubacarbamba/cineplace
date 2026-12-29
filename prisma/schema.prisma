@@ -76,6 +76,7 @@ model Movie {
   ratings     Rating[]
   comments    Comment[]
   favorites   Favorite[]
+  backdropPath String?
 
   createdAt   DateTime    @default(now())
 }
