@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function Login() {
@@ -21,6 +22,7 @@ export default function Login() {
       <input name="email" type="email" placeholder="Email" required className="rounded border p-2" />
       <input name="password" type="password" placeholder="Mot de passe" required className="rounded border p-2" />
       <button className="rounded bg-red-600 p-2 text-white">Se connecter</button>
+      <Link href="/register" className="underline">Créer un compte</Link>
       <p>{error}</p>
     </form>
   );

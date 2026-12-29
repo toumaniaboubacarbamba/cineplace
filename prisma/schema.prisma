@@ -21,12 +21,15 @@ enum SeatType {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  role      Role     @default(USER)
-  createdAt DateTime @default(now())
+  id           String        @id @default(cuid())
+  email        String        @unique
+  password     String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
   reservations Reservation[]
+  ratings      Rating[]
+  comments     Comment[]
+  favorites    Favorite[]
 }
 
 model Cinema {
@@ -37,32 +40,31 @@ model Cinema {
 }
 
 model Room {
-  id       String @id @default(cuid())
-  name     String
-  cinemaId String
-  cinema   Cinema @relation(fields: [cinemaId], references: [id])
-  seats    Seat[]
+  id         String      @id @default(cuid())
+  name       String
+  cinemaId   String
+  cinema     Cinema      @relation(fields: [cinemaId], references: [id])
+  seats      Seat[]
   screenings Screening[]
-
 
   @@unique([cinemaId, name])
 }
 
 model Seat {
-  id     String   @id @default(cuid())
-  row    String
-  number Int
-  type   SeatType @default(STANDARD)
-  roomId String
-  room   Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  id            String         @id @default(cuid())
+  row           String
+  number        Int
+  type          SeatType       @default(STANDARD)
+  roomId        String
+  room          Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
   reservedSeats ReservedSeat[]
-  
+
   @@unique([roomId, row, number])
 }
 
 model Movie {
-  id          String    @id @default(cuid())
-  tmdbId      Int       @unique
+  id          String      @id @default(cuid())
+  tmdbId      Int         @unique
   title       String
   overview    String
   posterPath  String?
@@ -70,21 +72,24 @@ model Movie {
   runtime     Int?
   director    String?
   genres      String[]
-  screenings Screening[]
+  screenings  Screening[]
+  ratings     Rating[]
+  comments    Comment[]
+  favorites   Favorite[]
 
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime    @default(now())
 }
 
 model Screening {
-  id       String   @id @default(cuid())
-  movieId  String
-  movie    Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
-  roomId   String
-  room     Room     @relation(fields: [roomId], references: [id])
-  startsAt DateTime
-  endsAt   DateTime
-  price    Int      // en FCFA
-  vipPrice Int
+  id           String        @id @default(cuid())
+  movieId      String
+  movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  roomId       String
+  room         Room          @relation(fields: [roomId], references: [id])
+  startsAt     DateTime
+  endsAt       DateTime
+  price        Int           // en FCFA
+  vipPrice     Int
   reservations Reservation[]
 
   @@index([roomId, startsAt])
@@ -110,4 +115,33 @@ model ReservedSeat {
   reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 
   @@unique([screeningId, seatId])
+}
+
+model Rating {
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId String
+  movie   Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  value   Int
+
+  @@id([userId, movieId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId String
+  movie   Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([userId, movieId])
 }
